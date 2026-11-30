@@ -1,0 +1,9 @@
+.git
+.gitignore
+**/node_modules
+**/.next
+**/target
+**/*.class
+.idea
+.vscode
+*.iml

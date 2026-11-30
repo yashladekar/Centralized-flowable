@@ -1,0 +1,133 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: neo-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: neo-web
+    environment:
+      DATABASE_HOST: mysql
+      DATABASE_PORT: "3306"
+      DATABASE_USER: root
+      DATABASE_PASSWORD: root
+      AUTH_DATABASE: neo_auth_db
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: neo-workflow-platform-dev-secret-change-me
+      NEXT_PUBLIC_FLOWABLE_URL: http://localhost:8080
+      NEXT_PUBLIC_CLAIMS_URL: http://localhost:8081
+      NEXT_PUBLIC_MANDATE_URL: http://localhost:8082
+      NEXT_PUBLIC_PROCUREMENT_URL: http://localhost:8083
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  flowable-central:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: apps/flowable-central
+    container_name: neo-flowable-central
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: flowable_central_db
+      DB_USER: root
+      DB_PASSWORD: root
+      JWKS_URI: http://web:3000/api/auth/jwks
+      FLOWABLE_WORKER_USERNAME: flowable-worker
+      FLOWABLE_WORKER_PASSWORD: flowable-worker-secret
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  claims-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: apps/claims-backend
+    container_name: neo-claims-backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: claims_db
+      DB_USER: root
+      DB_PASSWORD: root
+      JWKS_URI: http://web:3000/api/auth/jwks
+      FLOWABLE_BASE_URL: http://flowable-central:8080
+      FLOWABLE_WORKER_USERNAME: flowable-worker
+      FLOWABLE_WORKER_PASSWORD: flowable-worker-secret
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mandate-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: apps/mandate-backend
+    container_name: neo-mandate-backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: mandate_db
+      DB_USER: root
+      DB_PASSWORD: root
+      JWKS_URI: http://web:3000/api/auth/jwks
+      FLOWABLE_BASE_URL: http://flowable-central:8080
+      FLOWABLE_WORKER_USERNAME: flowable-worker
+      FLOWABLE_WORKER_PASSWORD: flowable-worker-secret
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  procurement-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: apps/procurement-backend
+    container_name: neo-procurement-backend
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: procurement_db
+      DB_USER: root
+      DB_PASSWORD: root
+      JWKS_URI: http://web:3000/api/auth/jwks
+      FLOWABLE_BASE_URL: http://flowable-central:8080
+      FLOWABLE_WORKER_USERNAME: flowable-worker
+      FLOWABLE_WORKER_PASSWORD: flowable-worker-secret
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

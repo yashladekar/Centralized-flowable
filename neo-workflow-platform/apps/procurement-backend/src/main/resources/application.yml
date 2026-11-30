@@ -1,0 +1,36 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: procurement-backend
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:procurement_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWKS_URI:http://web:3000/api/auth/jwks}
+
+flowable:
+  external:
+    worker:
+      worker-id: ${FLOWABLE_WORKER_ID:procurement-worker}
+      polling-interval: 10s
+      rest:
+        base-url: ${FLOWABLE_BASE_URL:http://flowable-central:8080}
+        context-path: /external-job-api
+        authentication:
+          basic:
+            username: ${FLOWABLE_WORKER_USERNAME:flowable-worker}
+            password: ${FLOWABLE_WORKER_PASSWORD:flowable-worker-secret}

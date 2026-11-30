@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.neo</groupId>
+    <artifactId>neo-workflow-platform</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>neo-workflow-platform</name>
+    <description>Centralized Shared Flowable Workflow Engine platform</description>
+
+    <modules>
+        <module>packages/workflow-contracts</module>
+        <module>apps/flowable-central</module>
+        <module>apps/claims-backend</module>
+        <module>apps/mandate-backend</module>
+        <module>apps/procurement-backend</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <maven.compiler.release>21</maven.compiler.release>
+        <flowable.version>7.1.0</flowable.version>
+        <flowable.external.worker.version>1.0.0</flowable.external.worker.version>
+        <workflow-contracts.version>1.0.0</workflow-contracts.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-rest</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.flowable.client.spring</groupId>
+                <artifactId>flowable-external-worker-spring-boot-starter</artifactId>
+                <version>${flowable.external.worker.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.neo</groupId>
+                <artifactId>workflow-contracts</artifactId>
+                <version>${workflow-contracts.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

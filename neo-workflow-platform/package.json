@@ -1,0 +1,10 @@
+{
+  "name": "neo-workflow-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Centralized Shared Flowable Workflow Engine monorepo",
+  "workspaces": [
+    "apps/web",
+    "packages/shared-types"
+  ]
+}

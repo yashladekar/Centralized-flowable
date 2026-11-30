@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://neo.com/workflow">
+
+    <process id="crossAppProcurementFlow" name="Cross-App Procurement Flow" isExecutable="true">
+
+        <startEvent id="startEvent" name="Claim Submitted"/>
+        <sequenceFlow id="flowToFinanceApproval" sourceRef="startEvent" targetRef="financeApprovalTask"/>
+
+        <userTask id="financeApprovalTask" name="Finance Approval" flowable:candidateGroups="ROLE_FINANCE_APPROVER"/>
+        <sequenceFlow id="flowToApprovedGateway" sourceRef="financeApprovalTask" targetRef="isApprovedGateway"/>
+
+        <exclusiveGateway id="isApprovedGateway" name="Approved?"/>
+        <sequenceFlow id="flowRejected" name="Rejected" sourceRef="isApprovedGateway" targetRef="END_REJECTED">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!approved}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowApproved" name="Approved" sourceRef="isApprovedGateway" targetRef="lockMandateBudgetTask">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved}]]></conditionExpression>
+        </sequenceFlow>
+
+        <serviceTask id="lockMandateBudgetTask" name="Lock Mandate Budget"
+                     flowable:type="external-worker" flowable:topic="mandate-budget-lock"/>
+        <sequenceFlow id="flowToBudgetGateway" sourceRef="lockMandateBudgetTask" targetRef="isBudgetAvailableGateway"/>
+
+        <exclusiveGateway id="isBudgetAvailableGateway" name="Budget Available?"/>
+        <sequenceFlow id="flowBudgetAvailable" name="Budget locked" sourceRef="isBudgetAvailableGateway" targetRef="createPurchaseOrderTask">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${budgetLocked}]]></conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="flowBudgetUnavailable" name="Insufficient funds" sourceRef="isBudgetAvailableGateway" targetRef="END_INSUFFICIENT_FUNDS">
+            <conditionExpression xsi:type="tFormalExpression"><![CDATA[${!budgetLocked}]]></conditionExpression>
+        </sequenceFlow>
+
+        <serviceTask id="createPurchaseOrderTask" name="Create Purchase Order"
+                     flowable:type="external-worker" flowable:topic="procurement-create-po"/>
+        <sequenceFlow id="flowToFinalizeClaim" sourceRef="createPurchaseOrderTask" targetRef="finalizeClaimTask"/>
+
+        <serviceTask id="finalizeClaimTask" name="Finalize Claim"
+                     flowable:type="external-worker" flowable:topic="claims-mark-paid"/>
+        <sequenceFlow id="flowToCompleted" sourceRef="finalizeClaimTask" targetRef="END_COMPLETED"/>
+
+        <endEvent id="END_REJECTED" name="Rejected"/>
+        <endEvent id="END_INSUFFICIENT_FUNDS" name="Insufficient Funds"/>
+        <endEvent id="END_COMPLETED" name="Completed"/>
+
+    </process>
+</definitions>
