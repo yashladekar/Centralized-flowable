@@ -1,0 +1,7 @@
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/ClaimsBackendApplication.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/client/CentralFlowableClient.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/config/SecurityConfig.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/controller/ClaimController.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/domain/Claim.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/repository/ClaimRepository.java
+/Users/yashladekar/yash/office-new/Centralized-flowable/neo-workflow-platform/apps/claims-backend/src/main/java/com/neo/claims/worker/ClaimsPayoutWorker.java

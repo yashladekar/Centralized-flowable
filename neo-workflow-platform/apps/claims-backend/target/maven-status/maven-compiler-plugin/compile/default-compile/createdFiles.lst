@@ -1,0 +1,4 @@
+com/neo/claims/config/SecurityConfig.class
+com/neo/claims/ClaimsBackendApplication.class
+com/neo/claims/client/CentralFlowableClient$1.class
+com/neo/claims/client/CentralFlowableClient.class

@@ -1,0 +1,5 @@
+com/neo/procurement/controller/ProcurementController.class
+com/neo/procurement/repository/PurchaseOrderRepository.class
+com/neo/procurement/config/SecurityConfig.class
+com/neo/procurement/domain/PurchaseOrder.class
+com/neo/procurement/ProcurementBackendApplication.class
