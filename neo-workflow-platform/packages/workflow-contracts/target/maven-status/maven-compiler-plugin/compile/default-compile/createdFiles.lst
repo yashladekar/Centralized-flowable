@@ -1,0 +1,9 @@
+com/neo/contracts/dto/ProcessStatusResponse.class
+com/neo/contracts/security/JwtAuthConverter.class
+com/neo/contracts/topics/WorkflowTopics.class
+com/neo/contracts/security/SecurityConfigHelper.class
+com/neo/contracts/dto/ProcessStatusResponse$HistoricActivityDto.class
+com/neo/contracts/dto/TaskResponse.class
+com/neo/contracts/dto/StartProcessRequest.class
+com/neo/contracts/dto/CompleteTaskRequest.class
+com/neo/contracts/dto/ProcessStatusResponse$ExternalWorkerJobDto.class
